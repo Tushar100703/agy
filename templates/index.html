@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="dark-theme">
+    <!-- Header Decor -->
+    <div class="glow-bg"></div>
+
+    <div class="app-container">
+        <!-- Sidebar / Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="bq-logo-icon">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                        <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                        <path d="M3 12A9 3 0 0 0 21 12"></path>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span class="subtitle">Release Notes Hub</span>
+                </div>
+            </div>
+
+            <!-- Stats/Status -->
+            <div class="status-card">
+                <div class="status-info">
+                    <span class="status-dot"></span>
+                    <span class="status-label">Last Checked</span>
+                </div>
+                <div id="last-fetched-time" class="status-value">Loading...</div>
+            </div>
+
+            <!-- Navigation / Actions -->
+            <div class="header-actions">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg class="spinner-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                    <span>Refresh Feed</span>
+                </button>
+                
+                <button id="theme-toggle" class="btn btn-icon" title="Toggle Theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Filter & Search Bar -->
+            <section class="controls-panel">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search features, SQL functions, parameters..." autocomplete="off">
+                    <button id="clear-search" class="clear-btn" style="display: none;">&times;</button>
+                </div>
+
+                <div class="filters-container">
+                    <span class="filter-label">Filter Type:</span>
+                    <div class="filter-pills">
+                        <button class="filter-pill active" data-type="all">All</button>
+                        <button class="filter-pill" data-type="Feature">Features</button>
+                        <button class="filter-pill" data-type="Change">Changes</button>
+                        <button class="filter-pill" data-type="Issue">Issues</button>
+                        <button class="filter-pill" data-type="Deprecation">Deprecations</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Summary -->
+            <div class="results-meta">
+                <span id="results-count">Showing 0 updates</span>
+                <div class="sort-controls">
+                    <span class="sort-label">Sort:</span>
+                    <select id="sort-select">
+                        <option value="newest" selected>Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Release Notes List Container -->
+            <section class="feed-section">
+                <!-- Skeleton Loading State -->
+                <div id="skeleton-loader" class="skeleton-container">
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line w-full"></div>
+                            <div class="skeleton-line w-4/5"></div>
+                            <div class="skeleton-line w-2/3"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line w-full"></div>
+                            <div class="skeleton-line w-3/4"></div>
+                        </div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-body">
+                            <div class="skeleton-line w-full"></div>
+                            <div class="skeleton-line w-5/6"></div>
+                            <div class="skeleton-line w-1/2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actual Feed Cards -->
+                <div id="release-notes-feed" class="release-notes-feed" style="display: none;"></div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="8" y1="12" x2="16" y2="12"></line>
+                        </svg>
+                    </div>
+                    <h3>No Release Notes Found</h3>
+                    <p>Try refining your search terms or filter selection.</p>
+                    <button id="reset-filters-btn" class="btn btn-secondary">Reset Filters</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>BigQuery Release Notes Explorer &bull; Built with Flask &amp; Vanilla web tech</p>
+        </footer>
+    </div>
+
+    <!-- TWEET COMPOSER MODAL -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                    </svg>
+                    <span>Share on X</span>
+                </div>
+                <button id="close-modal" class="close-btn" title="Close Modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="composer-tip">Draft your update. You can edit it to fit the 280 character limit:</div>
+                <div class="textarea-wrapper">
+                    <textarea id="tweet-textarea" rows="6" maxlength="500" placeholder="What's happening?"></textarea>
+                </div>
+                
+                <div class="composer-footer">
+                    <!-- Character Count Widget -->
+                    <div class="char-count-widget">
+                        <svg class="progress-ring" width="36" height="36">
+                            <circle class="progress-ring__bg" stroke="var(--border-color)" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                            <circle id="char-progress-ring" class="progress-ring__bar" stroke="var(--accent-color)" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                        </svg>
+                        <span id="char-counter" class="counter-text">280</span>
+                    </div>
+
+                    <div class="composer-actions">
+                        <button id="cancel-tweet-btn" class="btn btn-secondary">Cancel</button>
+                        <button id="post-tweet-btn" class="btn btn-twitter">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                            </svg>
+                            <span>Post</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="char-warning" class="warning-text" style="display: none;">
+                    Your text exceeds the standard 280-character limit. Consider shortening it before posting.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" style="display: none;">
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Script Entry -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
